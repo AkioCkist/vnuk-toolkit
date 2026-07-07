@@ -25,6 +25,7 @@ export async function selectPopupClass(page: Page): Promise<boolean> {
 
   if (popupClasses.length === 0) {
     warn("No classes available in popup.");
+    await closePopup(page);
     return false;
   }
 
@@ -33,7 +34,8 @@ export async function selectPopupClass(page: Page): Promise<boolean> {
   const selectable = popupClasses.filter((c) => c.selectable);
 
   if (selectable.length === 0) {
-    warn("All popup classes are full.");
+    warn("All popup classes are full (Hết chỗ). Closing popup and skipping...");
+    await closePopup(page);
     return false;
   }
 
@@ -46,6 +48,7 @@ export async function selectPopupClass(page: Page): Promise<boolean> {
 
   if ((await btn.count()) === 0) {
     warn(`Popup select button not found for hp_id=${target.hpId}`);
+    await closePopup(page);
     return false;
   }
 
@@ -56,9 +59,18 @@ export async function selectPopupClass(page: Page): Promise<boolean> {
   return true;
 }
 
+export async function closePopup(page: Page): Promise<void> {
+  const closeBtn = page.locator("a.fancybox-close").first();
+  if ((await closeBtn.count()) > 0) {
+    await closeBtn.click();
+    await page.waitForTimeout(500);
+    info("Popup closed.");
+  }
+}
+
 export async function dismissPopup(page: Page): Promise<void> {
   // Try to close any open popup/modal
-  const closeBtn = page.locator(".close, .btn-close, [data-dismiss=\"modal\"], .swal2-close").first();
+  const closeBtn = page.locator(".close, .btn-close, [data-dismiss=\"modal\"], .swal2-close, a.fancybox-close").first();
   if ((await closeBtn.count()) > 0) {
     await closeBtn.click();
     await page.waitForTimeout(500);
@@ -112,4 +124,69 @@ export async function registerMultiple(
   }
 
   return { success: succeeded, failed };
+}
+
+export async function confirmRegistration(page: Page): Promise<boolean> {
+  info("Looking for 'Đăng ký tín chỉ' button to confirm registration...");
+
+  // Try multiple selectors for the confirm button
+  let confirmBtn = page.locator(".grid_dangky a").first();
+  
+  if ((await confirmBtn.count()) === 0) {
+    // Alternative: look for any link containing "Đăng ký tín chỉ"
+    confirmBtn = page.locator("a:has-text('Đăng ký tín chỉ')").first();
+  }
+
+  if ((await confirmBtn.count()) === 0) {
+    warn("Confirmation button 'Đăng ký tín chỉ' not found.");
+    return false;
+  }
+
+  info("Clicking 'Đăng ký tín chỉ' button...");
+  await confirmBtn.click();
+  await page.waitForTimeout(1500);
+
+  // Wait for confirmation popup to be visible
+  info("Waiting for confirmation popup...");
+  const popupWrapper = page.locator(".divPopup_wrapper").first();
+  
+  try {
+    await popupWrapper.waitFor({ state: "visible", timeout: 5000 });
+  } catch {
+    warn("Confirmation popup did not appear.");
+    return false;
+  }
+
+  // Click "Đồng ý" button
+  const agreeBtn = page.locator("#popup_ok").first();
+
+  if ((await agreeBtn.count()) === 0) {
+    warn("Confirmation popup 'Đồng ý' button not found.");
+    return false;
+  }
+
+  info("Clicking 'Đồng ý' button...");
+  await agreeBtn.click({ force: true });
+
+  // Wait for page to refresh and check for success message
+  info("Waiting for registration to complete...");
+  await page.waitForTimeout(2000);
+
+  const successMsg = page.locator("#msg.show_success").first();
+  
+  try {
+    await successMsg.waitFor({ state: "visible", timeout: 10000 });
+    const msgText = await successMsg.textContent();
+    
+    if (msgText?.includes("Đăng ký tín chỉ thành công")) {
+      success("✅ Registration confirmed: Đăng ký tín chỉ thành công!");
+      return true;
+    } else {
+      warn(`Unexpected message: ${msgText}`);
+      return false;
+    }
+  } catch {
+    warn("Success message 'Đăng ký tín chỉ thành công' not found. Registration may have failed.");
+    return false;
+  }
 }

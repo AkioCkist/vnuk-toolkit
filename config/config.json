@@ -6,7 +6,7 @@
     "passwordEnv": "STUDENT_PASSWORD"
   },
   "sessionPath": "session/storageState.json",
-  "registerLimit": 11,
+  "registerLimit": 1,
   "polling": {
     "intervalMs": 5000,
     "maxRetries": 5,

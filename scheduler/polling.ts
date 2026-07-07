@@ -1,7 +1,7 @@
 import type { Page } from "playwright";
 import { info, success, warn, step } from "../utils/logger.js";
 import { enterActiveModule, scrapeCourseList, getSelectableCourses, coursesReport } from "../services/course.js";
-import { registerMultiple } from "../services/register.js";
+import { registerMultiple, confirmRegistration } from "../services/register.js";
 import { sendAlert } from "../notifier/telegram.js";
 import config from "../config/config.json" with { type: "json" };
 
@@ -43,6 +43,14 @@ export async function watch(page: Page, targetCodes: string[]): Promise<void> {
   if (result.failed.length > 0) {
     warn(`\nFailed: ${result.failed.map((c) => `${c.code} - ${c.name}`).join(", ")}`);
     await sendAlert(`❌ Failed: ${result.failed.map((c) => c.code).join(", ")}`);
+  }
+
+  // Confirm registration by clicking "Đăng ký tín chỉ" button
+  if (result.success.length > 0) {
+    const confirmed = await confirmRegistration(page);
+    if (confirmed) {
+      await sendAlert(`✅ Registration confirmed!`);
+    }
   }
 
   info(`\nDone. ${result.success.length} succeeded, ${result.failed.length} failed out of ${toRegister.length} attempted.`);
