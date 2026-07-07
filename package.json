@@ -1,0 +1,19 @@
+{
+  "type": "module",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "playwright": "^1.61.1"
+  },
+  "scripts": {
+    "start": "npx tsx index.ts",
+    "login": "npx tsx scripts/login.ts",
+    "watch": "npx tsx scripts/watch-registration.ts",
+    "capture": "npx tsx scripts/capture.ts",
+    "clear": "npx tsx scripts/clear.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.0",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.3"
+  }
+}

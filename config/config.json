@@ -1,0 +1,20 @@
+{
+  "baseUrl": "http://daotao.vnuk.udn.vn/",
+  "registrationPath": "dang-ky-tin-chi.html",
+  "credentials": {
+    "usernameEnv": "STUDENT_ID",
+    "passwordEnv": "STUDENT_PASSWORD"
+  },
+  "sessionPath": "session/storageState.json",
+  "registerLimit": 11,
+  "polling": {
+    "intervalMs": 5000,
+    "maxRetries": 5,
+    "retryBackoffMs": 2000
+  },
+  "targetCourses": [],
+  "telegram": {
+    "botTokenEnv": "TELEGRAM_BOT_TOKEN",
+    "chatIdEnv": "TELEGRAM_CHAT_ID"
+  }
+}
