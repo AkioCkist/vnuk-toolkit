@@ -2,7 +2,7 @@
   "cookies": [
     {
       "name": "PHPSESSID",
-      "value": "v62fbuqook2l1p2c58n7uu6dd0",
+      "value": "ele0ifh3e23l7hp5977m7gcla4",
       "domain": "daotao.vnuk.udn.vn",
       "path": "/",
       "expires": -1,
@@ -12,10 +12,10 @@
     },
     {
       "name": "token",
-      "value": "aea9d50f274fdb75550c44b7589a9372",
+      "value": "75cf10f2c3baf0e0c000844a2c5636bd",
       "domain": "daotao.vnuk.udn.vn",
       "path": "/",
-      "expires": 1783515000.838494,
+      "expires": 1783518116.072429,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
